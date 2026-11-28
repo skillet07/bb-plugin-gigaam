@@ -316,7 +316,7 @@ export class Supervisor {
       "starting",
       cached
         ? `Loading the ${desired.model} model`
-        : `Downloading the ${desired.model} model (about 450 MB) and loading it`,
+        : `Downloading the ${desired.model} model and loading it`,
     );
     await rotate(this.paths.serverLog);
     const log = await openLog(this.paths.serverLog);

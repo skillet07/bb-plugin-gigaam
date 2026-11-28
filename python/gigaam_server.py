@@ -1,9 +1,9 @@
-"""GigaAM v3 speech-to-text server used by bb-plugin-gigaam.
+"""GigaAM speech-to-text server (v4 by default, v3 supported) used by bb-plugin-gigaam.
 
 The plugin's host entry installs this file into its data directory and runs it
 with the plugin-managed Python environment. It can also run on its own:
 
-    python gigaam_server.py --port 8765 --model v3_e2e_rnnt
+    python gigaam_server.py --port 8765 --model v4_rnnt
 
 Endpoints:
   GET  /health                     -> {"ready": true, "model": "...", ...}
@@ -107,11 +107,21 @@ def decode_pcm(data: bytes, ffmpeg: str, mime_type: str = "") -> bytes:
         return pcm
 
 
+def pick_head(decoded):
+    """v4 models decode through two heads; the e2e head punctuates, raw does not.
+
+    v3 models return one list of (text, words) pairs.
+    """
+    if isinstance(decoded, dict):
+        return decoded.get("e2e") or decoded.get("raw") or []
+    return decoded
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--model", default="v3_e2e_rnnt")
+    parser.add_argument("--model", default="v4_rnnt")
     parser.add_argument("--threads", type=int, default=0, help="0 = half the CPU cores")
     parser.add_argument("--models-dir", default=None, help="GigaAM checkpoint cache")
     parser.add_argument(
@@ -165,7 +175,7 @@ def build_app(args: argparse.Namespace):
     model = gigaam.load_model(args.model, device="cpu", download_root=args.models_dir)
     log.info("model loaded in %.1fs", time.monotonic() - started)
     lock = threading.Lock()
-    app = FastAPI(title="GigaAM v3", docs_url=None, redoc_url=None)
+    app = FastAPI(title="GigaAM", docs_url=None, redoc_url=None)
 
     def decode_audio(data: bytes, mime_type: str = "") -> "torch.Tensor":
         try:
@@ -207,7 +217,7 @@ def build_app(args: argparse.Namespace):
         with lock:
             encoded, encoded_len = model.forward(batch, lengths)
             decoded = model._decode(encoded, encoded_len, lengths)
-        return " ".join(text.strip() for text, _ in decoded if text.strip())
+        return " ".join(text.strip() for text, _ in pick_head(decoded) if text.strip())
 
     @app.get("/health")
     def health() -> dict:

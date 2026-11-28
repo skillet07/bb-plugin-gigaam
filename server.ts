@@ -1,4 +1,4 @@
-// bb-plugin-gigaam — Russian voice input for bb through GigaAM v3.
+// bb-plugin-gigaam — Russian and English voice input for bb through GigaAM v4 (v3 still selectable).
 //
 // By default the host entry (host.ts) installs GigaAM on the bb server's own
 // machine and keeps it running; this file registers the voice service, keeps
@@ -12,6 +12,7 @@ import {
 } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 import {
+  DEFAULT_MODEL,
   MAX_AUDIO_BYTES,
   MODELS,
   MODEL_LABELS,
@@ -33,10 +34,10 @@ export default async function plugin(bb: BbPluginApi) {
       type: "select",
       label: "Model",
       description:
-        "GigaAM v3 checkpoint. e2e models add punctuation and normalize numbers; e2e CTC is about 1.5x faster than e2e RNN-T. A new model downloads (about 450 MB) on first use.",
+        "GigaAM checkpoint. v4 models recognize Russian and English and punctuate through their e2e head; v4 CTC is faster than v4 RNN-T. v3 e2e models are Russian-only. A new model downloads on first use.",
       options: [...MODELS],
       experimental_optionLabels: { ...MODEL_LABELS },
-      default: "v3_e2e_rnnt",
+      default: DEFAULT_MODEL,
     },
     threads: {
       type: "number",
@@ -88,7 +89,7 @@ export default async function plugin(bb: BbPluginApi) {
 
   bb.experimental_aiServices.register({
     id: "gigaam",
-    displayName: "GigaAM v3",
+    displayName: "GigaAM",
     async transcribe(audio, { signal }) {
       if (audio.size > MAX_AUDIO_BYTES) {
         throw new Error("Recordings over 20 MB are too large for GigaAM");
@@ -174,7 +175,7 @@ export default async function plugin(bb: BbPluginApi) {
   bb.cli.register(
     defineCli({
       name: "gigaam",
-      summary: "Check and manage GigaAM v3 voice input",
+      summary: "Check and manage GigaAM voice input",
       commands: {
         status: cliCommand({
           summary: "Show whether GigaAM is installed, running, and ready",

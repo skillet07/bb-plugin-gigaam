@@ -3,14 +3,19 @@
 import { defineRpcContract } from "@get-bb/plugin-sdk";
 import { z } from "zod";
 
-export const MODELS = ["v3_e2e_rnnt", "v3_e2e_ctc", "v3_rnnt", "v3_ctc"] as const;
+export const MODELS = ["v4_rnnt", "v4_ctc", "v3_e2e_rnnt", "v3_e2e_ctc", "v3_rnnt", "v3_ctc"] as const;
+
+/** Used when the setting is empty; v4 checkpoints punctuate through their e2e head. */
+export const DEFAULT_MODEL: GigaamModel = "v4_rnnt";
 export type GigaamModel = (typeof MODELS)[number];
 
 export const MODEL_LABELS: Readonly<Record<GigaamModel, string>> = {
-  v3_e2e_rnnt: "e2e RNN-T (best)",
-  v3_e2e_ctc: "e2e CTC (faster)",
-  v3_rnnt: "RNN-T (no punctuation)",
-  v3_ctc: "CTC (no punctuation)",
+  v4_rnnt: "v4 RNN-T (best, ru + en)",
+  v4_ctc: "v4 CTC (faster, ru + en)",
+  v3_e2e_rnnt: "v3 e2e RNN-T",
+  v3_e2e_ctc: "v3 e2e CTC",
+  v3_rnnt: "v3 RNN-T (no punctuation)",
+  v3_ctc: "v3 CTC (no punctuation)",
 };
 
 /** Base64 grows audio by a third; host RPC input is capped at 32 MiB. */

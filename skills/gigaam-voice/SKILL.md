@@ -1,11 +1,11 @@
 ---
 name: gigaam-voice
-description: Check, configure, or troubleshoot bb voice input served by the GigaAM v3 plugin (bb gigaam), including its self-managed install and server.
+description: Check, configure, or troubleshoot bb voice input served by the GigaAM plugin (v4 by default) (bb gigaam), including its self-managed install and server.
 ---
 
 # GigaAM voice input
 
-The `gigaam` plugin registers the **GigaAM v3** voice input service. Its host
+The `gigaam` plugin registers the **GigaAM** voice input service (GigaAM v4 by default). Its host
 entry installs GigaAM into the plugin's host data directory on the bb server's
 machine (uv, Python 3.12, CPU PyTorch, model checkpoints). It runs the model
 as a loopback HTTP server and restarts that server when needed.
@@ -37,8 +37,9 @@ successful transcript.
 
 `bb plugin config gigaam set <key> <value>`:
 
-- `model`: `v3_e2e_rnnt` (default, punctuation), `v3_e2e_ctc` (faster), or
-  `v3_rnnt` / `v3_ctc` (no punctuation). A new model downloads about 450 MB
+- `model`: `v4_rnnt` (default, Russian + English, punctuation), `v4_ctc`
+  (faster), or the v3 models `v3_e2e_rnnt`, `v3_e2e_ctc`, `v3_rnnt`, `v3_ctc`
+  (Russian only). A new model downloads about 450 MB
   on first use.
 - `threads`: CPU threads; `0` uses half the cores, at most 8.
 - `serverUrl`: an external OpenAI-compatible `/v1/audio/transcriptions`
@@ -47,7 +48,7 @@ successful transcript.
 
 ## Constraints
 
-- The model recognizes Russian only. bb's vocabulary hint is ignored.
+- v4 models recognize Russian and English; v3 models recognize Russian only. bb's vocabulary hint is ignored.
 - The managed server needs Linux (x64 or arm64) or macOS on Apple silicon,
   about 2 GB of disk, and 1.5 GB of RAM.
 - Recordings must be 20 MB or smaller. Audio over 20 s is split at pauses.

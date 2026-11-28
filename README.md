@@ -1,12 +1,12 @@
 # GigaAM Voice Input for bb
 
-**Offline Russian speech-to-text for the [bb](https://getbb.app) microphone button, powered by [GigaAM v3](https://github.com/salute-developers/GigaAM).**
+**Offline Russian and English speech-to-text for the [bb](https://getbb.app) microphone button, powered by [GigaAM v4](https://github.com/salute-developers/GigaAM).**
 
 Press the mic in any bb chat, speak Russian, get punctuated text. The plugin installs and runs the model on your own machine: no API keys, no GPU, no audio sent to third parties.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![bb plugin](https://img.shields.io/badge/bb-plugin-6f42c1.svg)](https://getbb.app)
-[![GigaAM v3](https://img.shields.io/badge/model-GigaAM%20v3-21a366.svg)](https://github.com/salute-developers/GigaAM)
+[![GigaAM v4](https://img.shields.io/badge/model-GigaAM%20v4-21a366.svg)](https://github.com/salute-developers/GigaAM)
 
 ![GigaAM v3 selected as the voice input service in bb](docs/screenshots/ai-services.png)
 
@@ -46,7 +46,7 @@ Or straight from GitHub:
 bb plugin install git:https://github.com/AiXenix/bb-plugin-gigaam@^0.1.0
 ```
 
-Then make it the voice input service. Use **Settings → AI services → Voice input → GigaAM v3**, or run:
+Then make it the voice input service. Use **Settings → AI services → Voice input → GigaAM**, or run:
 
 ```sh
 bb settings ai-services set voice gigaam
@@ -59,8 +59,8 @@ bb gigaam status
 ```
 
 ```text
-Status:    ready (Serving v3_e2e_rnnt)
-Model:     v3_e2e_rnnt
+Status:    ready (Serving v4_rnnt)
+Model:     v4_rnnt
 Threads:   auto
 Platform:  linux-x64
 Data dir:  /home/me/.bb/plugins/gigaam/host-data
@@ -73,7 +73,7 @@ Server:    http://127.0.0.1:41873
 flowchart LR
   mic[bb microphone] -->|recording| server[bb server<br/>gigaam plugin]
   server -->|host RPC| host[bb host worker<br/>supervisor]
-  host -->|HTTP on 127.0.0.1| py[gigaam_server.py<br/>GigaAM v3 on CPU]
+  host -->|HTTP on 127.0.0.1| py[gigaam_server.py<br/>GigaAM on CPU]
   py -->|text| mic
 ```
 
@@ -92,7 +92,7 @@ Edit them in **Settings → Plugins → GigaAM Voice Input**, or with `bb plugin
 
 | Key | Default | Meaning |
 |---|---|---|
-| `model` | `v3_e2e_rnnt` | GigaAM checkpoint; see [Models](#models) |
+| `model` | `v4_rnnt` | GigaAM checkpoint; see [Models](#models) |
 | `threads` | `0` | CPU threads for recognition. `0` uses half the cores, at most 8 |
 | `serverUrl` | empty | Use an external OpenAI-compatible server instead of the managed one |
 
@@ -100,12 +100,14 @@ Edit them in **Settings → Plugins → GigaAM Voice Input**, or with `bb plugin
 
 | Model | Output | Speed |
 |---|---|---|
-| `v3_e2e_rnnt` (default) | Punctuation, capitalization, normalized numbers | 1× |
-| `v3_e2e_ctc` | Punctuation, capitalization | about 1.5× faster |
+| `v4_rnnt` (default) | Russian and English, punctuation and capitalization | 1× |
+| `v4_ctc` | Russian and English, punctuation and capitalization | faster |
+| `v3_e2e_rnnt` | Russian only; punctuation, capitalization, normalized numbers | |
+| `v3_e2e_ctc` | Russian only; punctuation, capitalization | |
 | `v3_rnnt` | Lowercase, no punctuation | |
 | `v3_ctc` | Lowercase, no punctuation | fastest |
 
-Changing the model downloads it on first use (about 450 MB) and restarts the server.
+Changing the model downloads it on first use (`v4_rnnt` is about 464 MB) and restarts the server.
 
 ## Commands
 
@@ -124,7 +126,7 @@ Run the bundled server anywhere with Python 3.10+ and GigaAM installed:
 ```sh
 pip install "gigaam @ https://github.com/salute-developers/GigaAM/archive/7447938d791c4f3e643386ee22c33777004293a5.tar.gz" \
   torch torchaudio fastapi uvicorn python-multipart imageio-ffmpeg
-python python/gigaam_server.py --host 0.0.0.0 --port 8765 --model v3_e2e_rnnt
+python python/gigaam_server.py --host 0.0.0.0 --port 8765 --model v4_rnnt
 ```
 
 Then set the plugin to use it:
@@ -147,8 +149,8 @@ The plugin ships the `gigaam-voice` skill ([`skills/gigaam-voice/SKILL.md`](skil
 
 - **The microphone is missing.** The service is not ready yet. Run `bb gigaam status`, and check Settings → AI services for the message.
 - **The install failed.** Run `bb gigaam logs` to find the failing step. Fix the cause (usually network or disk space), then run `bb gigaam reinstall`. A failed install also retries on its own, with backoff up to one hour.
-- **English words come out in Cyrillic.** GigaAM v3 recognizes Russian only, and the vocabulary hint from bb is ignored.
-- **The plugin uses too much CPU.** Lower `threads`, or switch to `v3_e2e_ctc`.
+- **English words come out in Cyrillic.** You are on a v3 model, which recognizes Russian only; switch to `v4_rnnt`. The vocabulary hint from bb is ignored.
+- **The plugin uses too much CPU.** Lower `threads`, or switch to `v4_ctc`.
 - **The recording cannot be decoded.** Current versions accept complete MP4/M4A, WebM, WAV and other ffmpeg-supported audio. If a recording was interrupted or its container is incomplete, save it with BB's **Download recording** action and record again. Retrying the same damaged file does not reconstruct missing audio metadata. `bb gigaam logs` reports the container, MIME type, byte count and bounded decoder diagnostics without storing the recording.
 
 ## Uninstall

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-11-28
+
+- GigaAM v4 support: `v4_rnnt` (new default) and `v4_ctc`. v4 recognizes Russian and English; the server returns the punctuated e2e head of the dual-head model.
+- GigaAM pinned to commit `e9bbf2e` (the v4 release). Existing installs rebuild their Python environment once on the next start.
+- v3 checkpoints stay selectable. The voice service is now shown as **GigaAM**.
+
 ## 0.1.3 — 2026-10-14
 
 - Decode uploaded MP4/M4A through a private seekable temporary file, so containers with metadata after their audio data can be read correctly.

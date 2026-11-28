@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 
 export const UV_VERSION = "0.13.0";
 export const PYTHON_VERSION = "3.12";
-export const GIGAAM_COMMIT = "7447938d791c4f3e643386ee22c33777004293a5";
+export const GIGAAM_COMMIT = "e9bbf2e773eedd217c6f0d3b89b9728c41332b7d";
 
 export const TORCH_PACKAGES = ["torch==2.14.1", "torchaudio==2.11.0"] as const;
 export const SERVER_PACKAGES = [

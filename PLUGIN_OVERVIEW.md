@@ -1,7 +1,7 @@
 ## What you get
 
-- A **GigaAM v3** service in Settings → AI services → Voice input.
-- Punctuated, normalized Russian text, about 1 s for a short phrase on a modern CPU.
+- A **GigaAM** service (v4 by default) in Settings → AI services → Voice input.
+- Punctuated Russian and English text, about 1 s for a short phrase on a modern CPU.
 - Long voice notes: recordings over 20 seconds are split at pauses, so multi-minute dictation works.
 - A `bb gigaam` command to check status, read logs, restart, or reinstall.
 
@@ -13,4 +13,4 @@ You can also send recordings to your own OpenAI-compatible transcription server,
 
 ## Requirements
 
-Linux (x86-64 or arm64) or macOS on Apple silicon, about 2 GB of disk, and 1.5 GB of free RAM. GigaAM v3 recognizes Russian only.
+Linux (x86-64 or arm64) or macOS on Apple silicon, about 2 GB of disk, and 1.5 GB of free RAM. GigaAM v4 recognizes Russian and English; v3 models are Russian-only.

@@ -122,7 +122,7 @@ describe("bb gigaam", () => {
     const result = await harness.behavior.runCli(["reinstall"]);
     expect(result.exitCode).toBe(0);
     const calls = harness.inspection.experimental_hostRpcCalls.map((call) => call.input);
-    expect(calls).toContainEqual({ model: "v3_e2e_rnnt", threads: 0, action: "reinstall" });
+    expect(calls).toContainEqual({ model: "v4_rnnt", threads: 0, action: "reinstall" });
   });
 
   it("refuses to manage an external server", async () => {
