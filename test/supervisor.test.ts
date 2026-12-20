@@ -19,7 +19,7 @@ afterEach(async () => {
 describe("Supervisor", () => {
   it("reports an unsupported platform without installing anything", async () => {
     const supervisor = new Supervisor(await tempDir(), "win32", "x64");
-    const state = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 0 }, "ensure");
+    const state = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 0, port: 0 }, "ensure");
     expect(state.phase).toBe("unsupported");
     expect(state.platform).toBe("win32-x64");
     await expect(
@@ -56,7 +56,7 @@ describe("Supervisor.ensure", () => {
       starts.push("run");
       return new Promise(() => {});
     };
-    const desired = { model: "v3_e2e_rnnt", threads: 0 } as const;
+    const desired = { model: "v3_e2e_rnnt", threads: 0, port: 0 } as const;
     const states = await Promise.all([
       supervisor.ensure(desired, "ensure"),
       supervisor.ensure(desired, "ensure"),
@@ -64,6 +64,32 @@ describe("Supervisor.ensure", () => {
     ]);
     expect(starts).toEqual(["run"]);
     expect(states.map((state) => state.phase)).toEqual(["starting", "starting", "starting"]);
+  });
+
+  it("restarts when the configured port changes", async () => {
+    const supervisor = new Supervisor(await tempDir(), "linux", "x64");
+    const ports: number[] = [];
+    (
+      supervisor as unknown as {
+        installAndStart: (desired: { port: number }, signal: AbortSignal) => Promise<void>;
+        active: { model: string; threads: number; port: number } | null;
+      }
+    ).installAndStart = (desired, signal) => {
+      ports.push(desired.port);
+      (supervisor as unknown as { active: { model: string; threads: number; port: number } }).active = {
+        model: "v4_rnnt",
+        threads: 0,
+        port: desired.port,
+      };
+      return new Promise((_, reject) => {
+        signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      });
+    };
+    await supervisor.ensure({ model: "v4_rnnt", threads: 0, port: 38890 }, "ensure");
+    await supervisor.ensure({ model: "v4_rnnt", threads: 0, port: 38890 }, "ensure");
+    await supervisor.ensure({ model: "v4_rnnt", threads: 0, port: 38891 }, "ensure");
+    expect(ports).toEqual([38890, 38891]);
+    await supervisor.dispose();
   });
 });
 

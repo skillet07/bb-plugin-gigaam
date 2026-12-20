@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-20
+
+- Add optional `port` setting (`0` for automatic free port, or `1024–65535` to pin a fixed loopback port for the managed GigaAM server).
+
 ## 0.2.0 — 2026-11-28
 
 - GigaAM v4 support: `v4_rnnt` (new default) and `v4_ctc`. v4 recognizes Russian and English; the server returns the punctuated e2e head of the dual-head model.

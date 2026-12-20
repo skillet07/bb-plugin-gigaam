@@ -50,6 +50,14 @@ export const desiredSchema = z
     model: z.enum(MODELS),
     /** 0 lets the server use half the CPU cores, at most 8. */
     threads: z.number().int().min(0).max(64),
+    /** 0 picks a free loopback port; 1024-65535 pins a fixed loopback port. */
+    port: z
+      .number()
+      .int()
+      .refine(
+        (value) => value === 0 || (value >= 1024 && value <= 65535),
+        "Use 0 for an automatic port, or a port between 1024 and 65535",
+      ),
   })
   .strict();
 export type Desired = z.infer<typeof desiredSchema>;

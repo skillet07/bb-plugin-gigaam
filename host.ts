@@ -16,10 +16,10 @@ function supervisorFor(dataDir: string): Supervisor {
 export default experimental_defineHostEntry({
   contract: hostContract,
   handlers: {
-    "gigaam.ensure": async ({ action, model, threads }, context) => {
+    "gigaam.ensure": async ({ action, model, threads, port }, context) => {
       lease ??= context.experimental_retainWorker();
       return supervisorFor(context.experimental_paths.dataDir).ensure(
-        { model, threads },
+        { model, threads, port },
         action,
       );
     },

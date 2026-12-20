@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-gigaam",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Offline Russian and English voice input for bb, powered by GigaAM v4. Installs and runs the model on your own machine; CPU only, no API keys.",
   "license": "MIT",
   "author": "AiXenix (https://aixenix.com)",

@@ -46,6 +46,20 @@ export default async function plugin(bb: BbPluginApi) {
       experimental_schema: z.number().int().min(0).max(64),
       default: 0,
     },
+    port: {
+      type: "number",
+      label: "Server port",
+      description:
+        "Loopback port for the managed GigaAM server. 0 picks a free port on each start; set 1024–65535 to keep a fixed port.",
+      experimental_schema: z
+        .number()
+        .int()
+        .refine(
+          (value) => value === 0 || (value >= 1024 && value <= 65535),
+          "Use 0 for an automatic port, or a port between 1024 and 65535",
+        ),
+      default: 0,
+    },
     serverUrl: {
       type: "string",
       label: "GigaAM server URL",
@@ -67,7 +81,7 @@ export default async function plugin(bb: BbPluginApi) {
     const values = await settings.get();
     const serverUrl = values.serverUrl.trim().replace(/\/+$/, "");
     return {
-      desired: { model: values.model as Desired["model"], threads: values.threads },
+      desired: { model: values.model as Desired["model"], threads: values.threads, port: values.port },
       serverUrl: serverUrl === "" ? null : serverUrl,
     };
   }

@@ -133,7 +133,9 @@ export class Supervisor {
     this.desired = desired;
     const changed =
       this.active !== null &&
-      (this.active.model !== desired.model || this.active.threads !== desired.threads);
+      (this.active.model !== desired.model ||
+        this.active.threads !== desired.threads ||
+        this.active.port !== desired.port);
     if (action === "reinstall" || action === "restart" || changed) {
       await this.cancelRun();
       await this.stopChild();
@@ -321,7 +323,7 @@ export class Supervisor {
     await rotate(this.paths.serverLog);
     const log = await openLog(this.paths.serverLog);
     log.write(`\n=== start ${desired.model} at ${new Date().toISOString()}\n`);
-    const port = await freePort();
+    const port = desired.port > 0 ? desired.port : await freePort();
     const child = spawn(
       this.paths.python,
       [

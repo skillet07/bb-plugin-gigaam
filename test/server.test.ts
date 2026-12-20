@@ -80,13 +80,13 @@ describe("GigaAM AI service", () => {
   });
 
   it("sends the recording to the host with the configured model", async () => {
-    const { harness, service } = await load({ settings: { model: "v3_e2e_ctc", threads: 4 } });
+    const { harness, service } = await load({ settings: { model: "v3_e2e_ctc", threads: 4, port: 38890 } });
     const audio = new File(["sound"], "voice.webm", { type: "audio/webm" });
     const text = await service.transcribe?.(audio, { signal: new AbortController().signal, hint: null });
     expect(text).toBe("heard sound");
     await service.status?.();
     const ensure = harness.inspection.experimental_hostRpcCalls.find((call) => call.method === "gigaam.ensure");
-    expect(ensure?.input).toEqual({ model: "v3_e2e_ctc", threads: 4, action: "ensure" });
+    expect(ensure?.input).toEqual({ model: "v3_e2e_ctc", threads: 4, port: 38890, action: "ensure" });
   });
 
   it("uses an external OpenAI-compatible server when configured", async () => {
@@ -122,7 +122,7 @@ describe("bb gigaam", () => {
     const result = await harness.behavior.runCli(["reinstall"]);
     expect(result.exitCode).toBe(0);
     const calls = harness.inspection.experimental_hostRpcCalls.map((call) => call.input);
-    expect(calls).toContainEqual({ model: "v4_rnnt", threads: 0, action: "reinstall" });
+    expect(calls).toContainEqual({ model: "v4_rnnt", threads: 0, port: 0, action: "reinstall" });
   });
 
   it("refuses to manage an external server", async () => {

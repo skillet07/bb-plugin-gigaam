@@ -12,7 +12,7 @@ async function waitFor(supervisor: Supervisor, phase: string, timeoutMs: number)
   const deadline = Date.now() + timeoutMs;
   let last = "";
   while (Date.now() < deadline) {
-    const state = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 0 }, "ensure");
+    const state = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 0, port: 0 }, "ensure");
     if (`${state.phase}: ${state.message}` !== last) {
       last = `${state.phase}: ${state.message}`;
       console.log(new Date().toISOString(), last);
@@ -44,7 +44,7 @@ describe.runIf(process.env.GIGAAM_E2E === "1")("end to end", () => {
       console.log(text);
       expect(text).toContain("лукоморья");
 
-      const restarted = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 2 }, "ensure");
+      const restarted = await supervisor.ensure({ model: "v3_e2e_rnnt", threads: 2, port: 0 }, "ensure");
       expect(restarted.phase).toBe("starting");
       expect(restarted.threads).toBe(2);
     } finally {
